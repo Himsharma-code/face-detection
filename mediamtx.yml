@@ -1,0 +1,34 @@
+# MediaMTX configuration
+logLevel: debug
+logDestinations: [stdout]
+
+rtspAddress: :8889
+rtspsAddress: :8890
+rtmpAddress: :1935
+hlsAddress: :8888
+webrtcAddress: :8189
+
+paths:
+  # Allow publishing to any path
+  ~^.*$:
+    # Allow publishing from localhost and worker
+    source: publisher
+    sourceOnDemand: yes
+    sourceRedirect: ""
+
+    # Allow reading from any IP
+    readUser: ""
+    readPass: ""
+    readIPs: []
+
+    # Publish settings
+    publishUser: ""
+    publishPass: ""
+    publishIPs: []
+
+    # Codec settings
+    videoCodec: h264
+    audioCodec: aac
+
+    # WebRTC settings
+    webrtc: yes

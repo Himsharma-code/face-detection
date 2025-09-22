@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: skylark
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    ports:
+      - "8889:8889" # RTSP
+      - "8888:8888" # HTTP
+      - "1935:1935" # RTMP
+      - "8189:8189" # WebRTC
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml
+    command: mediamtx /mediamtx.yml
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://admin:password@postgres:5432/skylark
+      JWT_SECRET: your-super-secret-jwt-key
+      MEDIAMTX_URL: http://mediamtx:8888
+    depends_on:
+      - postgres
+      - mediamtx
+
+  worker:
+    build: ./worker
+    environment:
+      BACKEND_URL: http://backend:3001
+      MEDIAMTX_URL: http://mediamtx:8888
+    depends_on:
+      - backend
+      - mediamtx
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
